@@ -1,0 +1,51 @@
+const root=self.registration.scope
+const prefix='pip-and-row:'+root+':'
+const cacheName=prefix+release
+const pending=new Map()
+
+// A deployment may reach the CDN one file at a time. Stay on the old
+// version if even one response belongs to a different build.
+async function download(file) {
+  const url=new URL(file,root)
+  const response=await fetch(url,{cache:'no-store',redirect:'error'})
+  if(!response.ok) throw Error(file)
+  const bytes=await response.clone().arrayBuffer()
+  const digest=await crypto.subtle.digest('SHA-256',bytes)
+  const hex=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')
+  if(hex!==files[file]) throw Error('Releasing '+file)
+  return response
+}
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const all=await Promise.all(Object.keys(files).map(async file=>[new URL(file,root).href,await download(file)]))
+  const cache=await caches.open(cacheName)
+  await Promise.all(all.map(([url,response])=>cache.put(url,response)))
+})()))
+self.addEventListener('message',e=>{
+  if(e.data==='activate') e.waitUntil(self.skipWaiting())
+})
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  await self.clients.claim()
+  for(const name of await caches.keys()) if(name.startsWith(prefix)&&name!==cacheName) await caches.delete(name)
+})()))
+async function cached(file){
+  const url=new URL(file,root).href
+  const cache=await caches.open(cacheName)
+  const match=await cache.match(url)
+  if(match) return match
+  if(!pending.has(file)) pending.set(file,download(file).then(async response=>{
+    await cache.put(url,response.clone())
+    return response
+  }).finally(()=>pending.delete(file)))
+  try {return (await pending.get(file)).clone()}
+  catch {
+    if(file==='index.html') return new Response('<main><h1>Pip &amp; Row</h1><p>Reconnect and reload to restore offline play.</p><a href="./">Retry</a></main>',{headers:{'Content-Type':'text/html'}})
+    return Response.error()
+  }
+}
+self.addEventListener('fetch',event=>{
+  const {request}=event
+  const url=request.url.split('?')[0]
+  if(request.method!=='GET'||!url.startsWith(root)) return
+  const file=url.slice(root.length)||'index.html'
+  if(Object.hasOwn(files,file)) event.respondWith(cached(file))
+})
