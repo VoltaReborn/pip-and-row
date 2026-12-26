@@ -18,6 +18,15 @@ async function journey(browser,url,server){
  const tap=a=>act(a).tap()
  const cell=i=>loc('[data-cell="'+i+'"]')
  const state=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),K)
+ const checkDraw=async(index)=>{
+   const badge=loc('.hand .draw-badge')
+   assert.equal(await badge.count(),index===null?0:1)
+   if(index===null) return
+   const card=act('card-'+index)
+   assert.equal(await card.locator('.draw-badge').innerText(),'NEW')
+   assert.match(await card.getAttribute('aria-label'),/newly drawn/)
+   assert.ok(await badge.isVisible())
+ }
  const screen=async n=>page.screenshot({path:'private/'+prefix+'-'+n+'.png',animations:'disabled'})
  const box=async (sel)=>loc(sel).boundingBox()
  const size=async(width,height,shot)=>{
@@ -85,6 +94,7 @@ async function journey(browser,url,server){
   await cell(3).tap()
   await tap('card-2')
   await tap('exchange')
+  await checkDraw(2)
   await tap('card-3')
   await cell(4).tap()
   await screen('wild')
@@ -103,6 +113,7 @@ async function journey(browser,url,server){
   await act('reveal').waitFor()
   assert.equal(await loc('.card').count(),0)
   await tap('reveal')
+  await checkDraw(null)
   assert.match(await loc('#status').innerText(),/<b>Alex/)
   await size(320,568,'six')
   await size(568,320,'compact')
@@ -119,6 +130,7 @@ async function journey(browser,url,server){
   assert.equal(await loc('.card').count(),0)
   assert.match(await loc('.curtain').innerText(),/Player 2/)
   await tap('reveal')
+  await checkDraw(null)
   await tap('menu')
   await tap('restart')
   await tap('again')
@@ -131,6 +143,7 @@ async function journey(browser,url,server){
   await tap('level-Expert')
   await tap('goal-1')
   await tap('deal')
+  await checkDraw(null)
   await size(390,844,'light')
   await size(375,667)
   await size(768,1024,'ipad')
@@ -162,12 +175,17 @@ async function journey(browser,url,server){
     if(server) server.close()
     await page.reload()
     await tap('resume')
+    const slot=(await available.first().getAttribute('data-act')).split('-')[1]
     await available.first().tap()
     await loc('.eligible').first().tap()
     await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).active.log.length>=2,K)
+    await checkDraw(slot)
+    await screen('new-draw')
     await page.reload()
     await tap('resume')
+    await checkDraw(slot)
     await tap('undo')
+    await checkDraw(null)
     assert.equal((await state()).active.log.length,0)
     console.log('WebKit '+(server?'with server shut down':'online')+' restore, reply, undo passed')
     return
@@ -199,8 +217,10 @@ async function journey(browser,url,server){
   await tap('fit')
   assert.equal((await state()).active.log.length,0)
   await loc('.eligible').first().tap()
+  await checkDraw(idx)
   await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).active.log.length>=2,K)
   const before=await state()
+  await checkDraw(idx)
   await screen('offline')
   await tap('locate')
   assert.equal(await loc('.view').getAttribute('data-zoom'),'1.75')
@@ -208,7 +228,9 @@ async function journey(browser,url,server){
   await page.reload()
   await tap('resume')
   assert.deepEqual(await state(),before)
+  await checkDraw(idx)
   await tap('undo')
+  await checkDraw(null)
   assert.equal((await state()).active.log.length,0)
   await page.reload()
   await tap('resume')
@@ -229,6 +251,7 @@ async function journey(browser,url,server){
       continue
     }
     const {move}=chooseMove(s,'Expert')
+    await checkDraw(s.drawn[0])
     if(move.type==='pass') await tap('pass')
     else {
       await tap('card-'+move.index)
@@ -240,6 +263,7 @@ async function journey(browser,url,server){
     }
   }
   await loc('.victory').waitFor()
+  await checkDraw(null)
   await screen('win')
   const final=await state()
   assert.equal(final.active,null)

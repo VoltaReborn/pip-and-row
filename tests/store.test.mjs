@@ -41,8 +41,11 @@ test('undo rewinds a human decision and all intervening AI moves, including team
   assert.deepEqual(restore(undo(a)),restore(deal(6)))
   while(s.turn!==0) s=run(a,s)
   const before=s
+  assert.equal(before.drawn[0],a.log[0].move.index)
   do {s=run(a,s)} while(s.turn!==0)
-  assert.deepEqual(restore(undo(a)),before)
+  const rewound=restore(undo(a))
+  assert.equal(rewound.drawn[0],before.drawn[0])
+  assert.deepEqual(rewound,before)
 })
 test('invalid records cannot overwrite a valid backup or another open table',()=>{
   const mem=storage(),first=openTable(mem),second=openTable(mem)

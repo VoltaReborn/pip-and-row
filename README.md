@@ -8,6 +8,7 @@ Choose **How to play → Play the tutorial** for a guided round. Match a card to
 
 Play against Easy, Medium, Hard or Expert bots, or take turns on one device. Two or three players compete individually. Four can compete individually or in pairs. Six play in two or three equal teams. Choose one to three lines to win. For four players we recommend pairs, as crowded individual games often end in draws.
 
+* The mint **NEW** tab marks the card you just drew, including after an exchange. It stays on that card while other players take their turns. Gold outlines show your current selection.
 * Pinch, pan, use + or −, and tap the percentage to reset. Tap the last move to locate it. With no card selected, tap a chip to inspect the covered card.
 * Keyboard players can select cards with 1–7, move with the arrow keys, confirm with Enter, and cancel with Escape.
 * Change the table in **Settings → Table felt**. Light and dark themes, chip colors, AI speed and explanations, motion, synthesized sound effects and browser-dependent vibration are independent preferences.
@@ -31,7 +32,7 @@ node tests/upgrade.cjs
 python tools/archive.py
 ```
 
-Use WEBKIT=1 for the WebKit UI run. Browser tests serve a loopback site and use disposable profiles. The installer test checks the browser's offer to install without confirming an OS install. To test an extracted release, pass its directory as the last argument to the UI, install, upgrade and package checks. For live verification set LIVE to the site's full URL with trailing slash for the package and UI checks. The upgrade test serves a synthetic predecessor using the same save schema, rejects a deliberately inconsistent build, upgrades multiple tabs, checks recovery after cache eviction and returns to the predecessor.
+Use WEBKIT=1 for the WebKit UI run. Browser tests serve a loopback site and use disposable profiles. The installer test checks the browser's offer to install without confirming an OS install. To test an extracted release, pass its directory as the first argument to the UI, install, upgrade and package checks. For live verification set LIVE to the site's full URL with trailing slash for the package and UI checks. The upgrade test optionally accepts a second directory containing the previous release. Otherwise it uses a synthetic predecessor. It rejects a deliberately inconsistent build, upgrades multiple tabs, checks recovery after cache eviction and returns to the predecessor.
 
 The distribution contains original vector art and procedural sound effects. Fraunces and DM Sans Latin variable webfonts are bundled from @fontsource-variable 6.0.0 with their respective SIL Open Font License files.
 

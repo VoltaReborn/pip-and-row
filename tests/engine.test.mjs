@@ -73,6 +73,26 @@ test('legal moves match validation, draw into the same slot and leave prior stat
   assert.deepEqual(moves(next), [place(69)])
 })
 
+test('new draws track the slot per seat even for identical cards and an exhausted deck', () => {
+  const s = deal({seed: 12})
+  assert.deepEqual(s.drawn, [null, null])
+  assert.equal(s.hands[0][2], s.deck.at(-1))
+  const same = play(s, place(17, 2))
+  assert.deepEqual(same.hands[0], s.hands[0])
+  assert.deepEqual(same.drawn, [2, null])
+  const reply = moves(same).find(m => m.type === 'play')
+  const next = play(same, reply)
+  assert.deepEqual(next.drawn, [2, reply.index])
+  assert.deepEqual(same.drawn, [2, null])
+  next.deck = ['3H']
+  const duplicate = play(next, place(8, 5))
+  assert.equal(duplicate.hands[0][2], duplicate.hands[0][5])
+  assert.deepEqual(duplicate.drawn, [5, reply.index])
+  const noDraw = play(duplicate, moves(duplicate).find(m => m.type === 'play'))
+  assert.deepEqual(noDraw.drawn, [5, null])
+  assert.deepEqual(play(noDraw, moves(noDraw)[0]).drawn, [null, null])
+})
+
 test('both two-eyed Jacks target only open non-corners', () => {
   for (const c of ['JD', 'JC']) {
     const s = position([c], [11], [35])
@@ -100,12 +120,14 @@ test('both one-eyed Jacks reject allied, empty, free and protected spaces', () =
 test('a dead non-Jack can be exchanged once per turn without spending that turn', () => {
   const s = position(['4H', 'KD', 'JC'], [69, 47], [1, 96])
   const t = play(s, swap(0))
+  assert.deepEqual(t.drawn, [0, null])
   assert.equal(t.turn, 0)
   assert.equal(t.ply, 0)
   assert.equal(t.hands[0][0], s.deck.at(-1))
   assert.deepEqual(t.discard, ['4H'])
   assert.match(reason(t, swap(1)), /one exchange/)
   const u = play(t, place(13, 2))
+  assert.deepEqual(u.drawn, [2, null])
   assert.equal(u.exchanged, false)
   assert.equal(u.turn, 1)
   s.deck = []

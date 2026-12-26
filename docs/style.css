@@ -183,7 +183,12 @@ small,.hint{font:500 .85rem/1.4 DM,sans-serif;display:block;color:var(--muted)}
 .hand{justify-content:center;gap:min(1vw,7px);height:calc(var(--card)*1.4 + 32px);padding-top:6px}
 .card{position:relative;display:block;width:var(--card);min-width:0;min-height:0;flex-shrink:1;transition:transform .22s,box-shadow .2s}
 .card:disabled{opacity:.78}
+.card.fresh{opacity:1;box-shadow:0 0 0 2px #21e5bf,0 0 0 3px #064f49,0 4px 10px #001b2080}
+.draw-badge{position:absolute;bottom:calc(100% - 1px);left:50%;transform:translateX(-50%);
+  padding:1px 4px;min-width:82%;border-radius:6px 6px 0 0;line-height:1.2;font-size:clamp(10px,2.7vw,12px);
+  font-weight:900;letter-spacing:.055em;background:#42ffcf;color:#043a36;box-shadow:0 -1px 0 1px #064f49}
 .card[aria-pressed="true"]{transform:translateY(-12px);box-shadow:0 0 0 3px #ffcc56,0 0 20px #ffcb5270,0 7px 10px #0019057a;z-index:1}
+.card.fresh[aria-pressed="true"]{transform:translateY(-4px)}
 .card.dealt{animation:arrive .25s ease-out}
 .card small{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:#113a32;border:1px solid #f1d899;border-radius:6px;color:#ffedb8;font-weight:700;font-size:clamp(9px,2.5vw,12px);padding:2px 4px}
 .curtain{position:absolute;inset:0;display:grid;place-items:center;z-index:8;text-align:center;background:radial-gradient(ellipse at center,var(--light),var(--deep))}
@@ -208,7 +213,7 @@ small,.hint{font:500 .85rem/1.4 DM,sans-serif;display:block;color:var(--muted)}
  .rack{align-self:start;container-type:inline-size}
  #status{padding:15px 4px;min-height:86px}
  #status strong{font-size:clamp(1.35rem,3.6dvh,2rem)}
- .hand{display:grid;grid-template-columns:repeat(8,1fr);gap:22px 2.2cqw;height:auto;min-height:55px;padding:10px 0 0}
+ .hand{display:grid;grid-template-columns:repeat(8,1fr);gap:33px 2.2cqw;height:auto;min-height:55px;padding:15px 0 0}
  .card{width:min(100%,var(--card));grid-column:span 2;justify-self:center}
  .card:nth-child(5):nth-last-child(3),.card:nth-child(1):nth-last-child(3){grid-column:2 / span 2}
  .card:nth-child(5):nth-last-child(2),.card:nth-child(1):nth-last-child(2){grid-column:3 / span 2}

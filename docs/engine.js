@@ -67,6 +67,7 @@ export function createGame({players, goal = 2, seed = Math.random() * 2 ** 32}) 
   return {
     players: players.map(p => ({...p})), goal, turn: 0, hands, deck, discard: [],
     board: Array(100).fill(null), lines: [], winner: null, last: null,
+    drawn: players.map(() => null),
     ply: 0, exchanged: false, passes: 0
   }
 }
@@ -148,14 +149,18 @@ export function play(state, move) {
   const card = type === 'pass' ? null : state.hands[turn][index]
   const cell = type === 'play' ? move.cell : null
   const last = {player: turn, type, card, cell, kind: cell === null ? null : kind(card)}
-  const next = {...state, last}
+  // Replaying a saved move rebuilds the marked slot, even if two cards match.
+  const next = {...state, last, drawn: state.drawn.slice()}
+  next.drawn[turn] = null
   if (card) {
     next.discard = [...state.discard, card]
     next.deck = state.deck.slice()
     next.hands = state.hands.slice()
     const hand = next.hands[turn] = state.hands[turn].slice()
-    if (next.deck.length) hand[index] = next.deck.pop()
-    else hand.splice(index, 1)
+    if (next.deck.length) {
+      hand[index] = next.deck.pop()
+      next.drawn[turn] = index
+    } else hand.splice(index, 1)
   }
   if (type === 'exchange') return {...next, exchanged: true, passes: 0}
   next.exchanged = false

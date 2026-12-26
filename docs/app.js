@@ -6,7 +6,7 @@ import {face,chip,icon,cardName,notation,felts} from './art.js'
 import {drawBoard,mountBoard,coord} from './board.js'
 import {feedback,unlock} from './feedback.js'
 
-const version='1.0.0'
+const version='1.0.1'
 const $=s=>document.querySelector(s)
 const app=$('#app'),panel=$('#panel')
 let storage
@@ -210,8 +210,10 @@ function render(animate=false){
   const nextHand=hidden||ended()?'':hand.map((c,i)=>{
     const k=kind(c),dead=!blocked&&k==='place'&&!legal.some(m=>m.index===i&&m.type==='play')
     const label=k==='place'?(dead?'Dead':''):k==='wild'?'Wild':'Remove'
-    const aria=cardName(c)+(label?', '+label:'')
-    return btn('card-'+i,face(c,true)+(label?`<small>${label}</small>`:''),'card',
+    const fresh=game.drawn[seat]===i
+    const aria=cardName(c)+(fresh?', newly drawn':'')+(label?', '+label:'')
+    const badge=fresh?'<span class="draw-badge" aria-hidden="true">NEW</span>':''
+    return btn('card-'+i,badge+face(c,true)+(label?`<small>${label}</small>`:''),fresh?'card fresh':'card',
       `aria-label="${aria}" aria-pressed="${i===selected}" ${blocked?'disabled':''}`)
   }).join('')
   const markup=document.createElement('template')
@@ -224,7 +226,7 @@ function render(animate=false){
       old.disabled=button.disabled
       old.setAttribute('aria-pressed',String(selected===i))
     } else {
-      if(animate) button.classList.add('dealt')
+      if(animate && i===game.drawn[seat] && last?.player===seat) button.classList.add('dealt')
       if(old) old.replaceWith(button)
       else holder.append(button)
     }
@@ -244,6 +246,7 @@ function tutorial(n){
   selected=null
   game=createGame({players:[{name:'You',team:0,level:null},{name:'Rival',team:1,level:null}],goal:1,seed:1})
   game.hands[0]=[n>1?'5S':'4H',n>2?'7D':'JS',n>3?'AS':'QH','JC']
+  if(n>1) game.drawn[0]=n-2
   if(n>1) game.board[1]=0
   game.board[2]=0
   if(n<=2) game.board[3]=1
