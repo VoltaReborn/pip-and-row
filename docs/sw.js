@@ -1,18 +1,18 @@
-const release='1.0.1-ec4e468bb07dbede'
+const release='1.0.2-9720899676010ce5'
 const files={
-  "index.html": "a0d09cb26867a95834a46fa0d7f324de46e5f50e86c00568282608bbaa93fdec",
-  "app.js": "b42993a6793dc4125c3ac8525309a4b44539e0a8bb9945d0342af844f8bd2137",
-  "board.js": "184fdc386304ce4025aaa9cfad04b0e7072ceaeee5884a31c8805f90606654d7",
-  "menus.js": "ed80bceb0fc9f8503416b18f890ab59e2bce81bd792f1eb9c0e2f9d95905a101",
-  "engine.js": "8b5d55b8e5359da1048eb56afffe2f04a92e699c10b1ecde52ea3ed93863cd1c",
+  "index.html": "3f3af5ab74f9f4039a4e079b8fa930c69e240573a3e35ac8188cf051679c8332",
+  "app.js": "fd5106445cc54598315444a76e141df47216c289b0bc1b3c5d8fe031b8e61ac7",
+  "board.js": "e32d30c067b94a513b080b3e986a56b3e787316ed33edd0b5fcdff6e443440ec",
+  "menus.js": "db1d53602cb7753e0ea23f1bd13ce87d2ef579fa217558be393ff5e5f6148ce9",
+  "engine.js": "c094fd19562016a4219bf6ddfb55f127ec11a855f5b631f0e171806468ebcb4e",
   "ai.js": "523480d9168b22cc5672a7e3cf89db1278bbc923aa8092c47a434bb6f9b25fc6",
   "store.js": "3dc22eada351da7a198cfd4ce28f48c95f73b52c315636ae975ebdc6a03f8181",
   "feedback.js": "96cf628c0cbf316e994ad935a5a7c5a578543b7991e208f69c471519c485bd79",
-  "art.js": "aa58f1a39da76b2d5c00f2c42ca9927ac59af9e0da64c6f894a5e5694af7c5bf",
+  "art.js": "6d024f96ef3fdd6459e91e23c7c38145aae1d48357a2e737a452c8f0be8a94c7",
   "boot.js": "2456b29d7ae23ffe4b14906004a85ccc0a4bf85f0dfff2c38c85ebbb3138d187",
-  "style.css": "d40b2a9ff0c23bdd7680e18d648c3c99a17954f487a3dd14c98090a8cbabd0ff",
+  "style.css": "a7420906339d4387ea02064b529e65e3d4ab7a68ddae254463bf17d59accb973",
   "felt.svg": "97b59f65f800d8ec76458540087b00877272e2e2836443263248927ef675a46c",
-  "manifest.webmanifest": "32df97205ab05cc7460ae0baaeb7e88b32aeca1b6da2c00f6c63289722a55c13",
+  "manifest.webmanifest": "7898e438c94e65d55b7f9476086557df3d71c583b770841a5443f1ef5a27af9e",
   "icon-180.png": "3e314fd3de3ad4fe517cf0543981aabb456e173d6c8bac8a90141affeeef4d2f",
   "icon-192.png": "441fe559fa53196fea30080f907af68e5c8c4ee70dd0f9642f8443d4f0af3f41",
   "icon-512.png": "5e49262d4331b60f216f8c9c969e495390ab752c411063b82075f388a5229c80",
@@ -61,7 +61,7 @@ async function cached(file){
   }).finally(()=>pending.delete(file)))
   try {return (await pending.get(file)).clone()}
   catch {
-    if(file==='index.html') return new Response('<main><h1>Pip &amp; Row</h1><p>Reconnect and reload to restore offline play.</p><a href="./">Retry</a></main>',{headers:{'Content-Type':'text/html'}})
+    if(file==='index.html') return new Response('<title>Sequence</title><main><h1>Sequence</h1><p>Reconnect and reload to restore offline play.</p><a href="./">Retry</a></main>',{headers:{'Content-Type':'text/html'}})
     return Response.error()
   }
 }

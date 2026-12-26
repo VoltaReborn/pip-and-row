@@ -3,7 +3,7 @@ import {icon,chip,glyph,hero,colors,colorNames,felts} from './art.js'
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 export const btn=(action,txt,cls='',attrs='')=>`<button class="${cls}" data-act="${action}" ${attrs}>${txt}</button>`
 export const tool=(action,name,label,attrs='')=>btn(action,icon(name),'tool',`title="${label}" aria-label="${label}" ${attrs}`)
-export const title='Pip <em>&amp;</em> Row'
+export const title='Sequence'
 export const trim=`<div class="trim" aria-hidden="true">${['S','H','D','C'].map(s=>glyph(s)).join('')}</div>`
 export function home(data) {
   const {options:o,active}=data
@@ -59,7 +59,7 @@ export function settings(o,offline,version) {
   ${o.palette.map((index,i)=>`<div class="swatches">${chip(i,o.palette)}<span>${i+1}</span>
     ${colors.map((c,j)=>btn('color-'+i+'-'+j,index===j?icon('check'):'','sample',`style="--color:${c}" aria-label="Side ${i+1}, ${colorNames[j]}" aria-pressed="${index===j}"`)).join('')}</div>`).join('')}
   ${row('install','download','Install game')}
-  <p class="hint">Pip &amp; Row v${version} · ${offline}<br>Games and settings stay in this browser or installed app.</p>
+  <p class="hint">${title} v${version} · ${offline}<br>Games and settings stay in this browser or installed app.</p>
   ${btn('update','Check for updates','secondary wide')}`
 }
 export function statistics({stats:s,history:h}){
@@ -90,5 +90,6 @@ export const rules=`
   <h3>End of play</h3>
   <p>First to the chosen number of lines wins. Two full decks are dealt without jokers. Finish your hand when the pile runs out. Pass only when no move or exchange is possible. If everyone passes in a row without trading or all cards run out, it’s a draw.</p>
   <h3>At the table</h3>
-  <p>Pinch or use + and − to zoom. Drag to pan and tap the percentage to reset. With no card selected, tap a chip to see what’s underneath. Tap the last move beside the zoom controls to locate it.</p>
+  <p>A mint AI badge marks the bot’s last placement or removal until another space is played. Tap the move beside the zoom controls to zoom in on it. The NEW tab marks your latest draw.</p>
+  <p>Pinch or use + and − to zoom. Drag to pan and tap the percentage to reset. With no card selected, tap a chip to see what’s underneath.</p>
   <p>With a keyboard, select a card with 1–7 and use the arrow keys and Enter on the board. Escape cancels a selection.</p>`

@@ -93,6 +93,21 @@ test('new draws track the slot per seat even for identical cards and an exhauste
   assert.deepEqual(play(noDraw, moves(noDraw)[0]).drawn, [null, null])
 })
 
+test('last board action survives an exchange and follows the next placement or removal', () => {
+  const s = position(['4H','JS'], [1], [69,47])
+  assert.equal(s.lastPlay, null)
+  s.turn=1
+  s.hands[1]=['JC']
+  const placed=play(s,place(35))
+  assert.equal(placed.lastPlay.cell,35)
+  const traded=play(placed,swap(0))
+  assert.equal(traded.last.type,'exchange')
+  assert.deepEqual(traded.lastPlay,placed.last)
+  const cleared=play(traded,place(47,1))
+  assert.equal(cleared.lastPlay.kind,'remove')
+  assert.equal(cleared.lastPlay.cell,47)
+})
+
 test('both two-eyed Jacks target only open non-corners', () => {
   for (const c of ['JD', 'JC']) {
     const s = position([c], [11], [35])

@@ -77,6 +77,8 @@ const base=process.argv[2]||'docs',key='pip-and-row:table:v1'
   }
   await tap('menu');await tap('settings');await tap('update')
   await apply(p,other)
+  assert.equal(await p.title(),'Sequence')
+  assert.equal(await other.title(),'Sequence')
   await tap('resume')
   await reveal()
   assert.equal(await p.locator('.draw-badge').count(),1)

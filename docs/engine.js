@@ -66,7 +66,7 @@ export function createGame({players, goal = 2, seed = Math.random() * 2 ** 32}) 
   const hands = players.map(() => deck.splice(-handSize(players.length)))
   return {
     players: players.map(p => ({...p})), goal, turn: 0, hands, deck, discard: [],
-    board: Array(100).fill(null), lines: [], winner: null, last: null,
+    board: Array(100).fill(null), lines: [], winner: null, last: null, lastPlay: null,
     drawn: players.map(() => null),
     ply: 0, exchanged: false, passes: 0
   }
@@ -167,6 +167,8 @@ export function play(state, move) {
   next.ply++
   next.passes = type === 'pass' && !state.exchanged ? state.passes + 1 : 0
   if (type === 'play') {
+    // Exchanges and passes don't change the last space played on the board.
+    next.lastPlay = last
     next.board = state.board.slice()
     if (last.kind === 'remove') next.board[cell] = null
     else {

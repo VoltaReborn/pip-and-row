@@ -38,7 +38,7 @@ async function cached(file){
   }).finally(()=>pending.delete(file)))
   try {return (await pending.get(file)).clone()}
   catch {
-    if(file==='index.html') return new Response('<main><h1>Pip &amp; Row</h1><p>Reconnect and reload to restore offline play.</p><a href="./">Retry</a></main>',{headers:{'Content-Type':'text/html'}})
+    if(file==='index.html') return new Response('<title>Sequence</title><main><h1>Sequence</h1><p>Reconnect and reload to restore offline play.</p><a href="./">Retry</a></main>',{headers:{'Content-Type':'text/html'}})
     return Response.error()
   }
 }

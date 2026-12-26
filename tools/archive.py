@@ -10,7 +10,7 @@ files = sorted(p.name for p in root.iterdir())
 assert all((root / name).is_file() and not (root / name).is_symlink() for name in files)
 dest = Path('outputs')
 dest.mkdir(exist_ok=True)
-archive = dest / ('Pip-and-Row-' + version + '.zip')
+archive = dest / ('Sequence-' + version + '.zip')
 with ZipFile(archive, 'x') as out:
     for name in files:
         out.writestr(ZipInfo(name), (root / name).read_bytes(), compress_type=ZIP_DEFLATED)

@@ -1,4 +1,4 @@
-# Pip & Row
+# Sequence
 
 [Play on GitHub Pages](https://voltareborn.github.io/pip-and-row/) · A local card-and-chip strategy game for one screen. No account, analytics or network AI.
 
@@ -9,6 +9,7 @@ Choose **How to play → Play the tutorial** for a guided round. Match a card to
 Play against Easy, Medium, Hard or Expert bots, or take turns on one device. Two or three players compete individually. Four can compete individually or in pairs. Six play in two or three equal teams. Choose one to three lines to win. For four players we recommend pairs, as crowded individual games often end in draws.
 
 * The mint **NEW** tab marks the card you just drew, including after an exchange. It stays on that card while other players take their turns. Gold outlines show your current selection.
+* A mint **AI** badge marks the last space where a bot placed or removed a chip. Tap **AI move** or **AI cleared** beside the zoom controls to find it again. The marker survives an exchange or reload, then moves or clears on the next board play.
 * Pinch, pan, use + or −, and tap the percentage to reset. Tap the last move to locate it. With no card selected, tap a chip to inspect the covered card.
 * Keyboard players can select cards with 1–7, move with the arrow keys, confirm with Enter, and cancel with Escape.
 * Change the table in **Settings → Table felt**. Light and dark themes, chip colors, AI speed and explanations, motion, synthesized sound effects and browser-dependent vibration are independent preferences.
@@ -27,6 +28,7 @@ node --test tests/*.test.mjs
 node tests/sim.mjs 200 1000
 node tools/package.mjs
 node tests/ui.cjs
+node tests/last-move.cjs
 node tests/install.cjs
 node tests/upgrade.cjs
 python tools/archive.py

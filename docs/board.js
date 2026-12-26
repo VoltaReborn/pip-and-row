@@ -2,8 +2,19 @@ import {BOARD,protectedCell} from './engine.js'
 import {red,glyph,chip,cardName,colorNames} from './art.js'
 
 export const coord=i=>'ABCDEFGHIJ'[i%10]+(Math.floor(i/10)+1)
+// Keep the same reference for the on-board marker and the zoom shortcut.
+export function markedMove(state) {
+  const move=state.lastPlay
+  return move && state.players[move.player].level ? move : state.last
+}
+function markAI(el) {
+  el.querySelector('.ai-mark')?.remove()
+  el.insertAdjacentHTML('beforeend','<span aria-hidden="true" class="ai-mark"><b>AI</b></span>')
+}
 export function drawBoard(root,state,palette,targets,highlight,animate) {
-  const {last,board,lines}=state
+  const {board,lines}=state
+  const last=markedMove(state)
+  const bot=last?.type==='play' && state.players[last.player].level
   const marked=targets!==null
   root.classList.toggle('aim',marked&&targets.size>0)
   const matrix=root.querySelector('.matrix')
@@ -13,8 +24,12 @@ export function drawBoard(root,state,palette,targets,highlight,animate) {
   BOARD.forEach((card,i)=>{
     const t=board[i],valid=targets?.has(i),locked=protectedCell(state,i), latest=last?.cell===i
     const el=matrix.children[i]
-    el.className=['tile',card==='*'?'corner':'',valid?'eligible':'',locked?'locked':'',latest?'latest':'',i===highlight?'target':''].join(' ')
-    el.setAttribute('aria-label',[coord(i),cardName(card),t!==null?colorNames[palette[t]]+' chip':'',locked?'protected':'',valid?'play here':'',latest?'last move':''].filter(Boolean).join(', '))
+    const ai=bot && latest
+    const aiLabel=ai ? 'last AI move, '+state.players[last.player].name+(last.kind==='remove'?' removed a chip':' placed a chip') : ''
+    if(ai && !el.classList.contains('ai-spot')) markAI(el)
+    if(!ai && el.classList.contains('ai-spot')) el.querySelector('.ai-mark')?.remove()
+    el.className=['tile',card==='*'?'corner':'',valid?'eligible':'',locked?'locked':'',latest?'latest':'',ai?'ai-spot':'',ai&&t===null?'cleared':'',i===highlight?'target':''].join(' ')
+    el.setAttribute('aria-label',[coord(i),cardName(card),t!==null?colorNames[palette[t]]+' chip':'',locked?'protected':'',valid?'play here':'',latest?aiLabel||'last move':''].filter(Boolean).join(', '))
     const id=t===null?'empty':t+':'+palette[t]
     if(el.dataset.piece!==id) {
       const old=el.querySelector('.chip')
@@ -131,5 +146,11 @@ export function mountBoard(view,select) {
   }
   const observer=new ResizeObserver(paint)
   observer.observe(view)
-  return {step:d=>zoom(d?scale+.5*d:1),locate:i=>{zoom(1.75);reveal(root.querySelector('[data-cell="'+i+'"]'))},destroy:()=>observer.disconnect()}
+  function locate(i) {
+    const el=root.querySelector('[data-cell="'+i+'"]')
+    zoom(1.75)
+    reveal(el)
+    if(el.classList.contains('ai-spot')) markAI(el)
+  }
+  return {step:d=>zoom(d?scale+.5*d:1),locate,destroy:()=>observer.disconnect()}
 }

@@ -3,10 +3,10 @@ import {chooseMove} from './ai.js'
 import {openTable,start,restore,finish,undo,key} from './store.js'
 import {home,settings,setup,statistics,tool,title,btn,row,rules,esc,trim} from './menus.js'
 import {face,chip,icon,cardName,notation,felts} from './art.js'
-import {drawBoard,mountBoard,coord} from './board.js'
+import {drawBoard,mountBoard,coord,markedMove} from './board.js'
 import {feedback,unlock} from './feedback.js'
 
-const version='1.0.1'
+const version='1.0.2'
 const $=s=>document.querySelector(s)
 const app=$('#app'),panel=$('#panel')
 let storage
@@ -161,6 +161,20 @@ function table(){
   dismiss()
 }
 function sides(){return [...new Set(game.players.map(p=>p.team))]}
+function moveControl(){
+  if(lesson) return btn('home','Exit')
+  const move=markedMove(game)
+  if(move?.type!=='play'){
+    const text=!move?'Turn '+(game.ply+1):move.type==='pass'?'Passed':'Exchanged'
+    return btn('history',text,'','aria-label="Move history"')
+  }
+  const player=game.players[move.player],cleared=move.kind==='remove'
+  const label=player.name+(cleared?' removed a chip from ':' placed a chip on ')+cardName(BOARD[move.cell])+' at '+coord(move.cell)
+  const details=notation(move.card)+' · '+coord(move.cell)
+  const tag=cleared?'AI cleared':'AI move'
+  const content=player.level?`<span>${icon('locate')}${tag}</span><b>${details}</b>`:details
+  return btn('locate',content,player.level?'find-ai':'',`title="${esc(label)}" aria-label="Find last move. ${esc(label)}"`)
+}
 function render(animate=false){
   const {lines,goal,ply,turn,hands,last,deck}=game
   const player=current(),seat=solo()?0:turn
@@ -179,7 +193,7 @@ function render(animate=false){
   $('.score').dataset.size=sides().length
   drawBoard($('.surface'),game,o.palette,targets,hint,animate&&o.motion)
   $('#pile').innerHTML=lesson?'Step '+lesson+' / 4':icon('layers')+deck.length+'<span> left</span>'
-  $('.last').innerHTML=lesson?btn('home','Exit'):last?.type==='play'?btn('locate',notation(last.card)+' · '+coord(last.cell),'','title="Find last move" aria-label="Locate '+cardName(last.card)+' at '+coord(last.cell)+'"'):btn('history',last?last.type==='pass'?'Passed':'Exchanged':'Turn '+(ply+1),'','aria-label="Move history"')
+  $('.last').innerHTML=moveControl()
   const un=$('[data-act=undo]')
   if(un) un.disabled=ended()||!entry?.log.length
   const pass=legal[0]?.type==='pass'
@@ -395,7 +409,7 @@ function act(action) {
     case 'tutorial':tutorial(1);break
     case 'history':history();break
     case 'locate':{
-      const {cell,player,kind:k}=game.last
+      const {cell,player,kind:k}=markedMove(game)
       board.locate(cell)
       toast(game.players[player].name+(k==='remove'?' cleared ':' played on ')+cardName(BOARD[cell]))
       break

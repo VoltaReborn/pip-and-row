@@ -1,7 +1,7 @@
 {
   "id":"./",
-  "name":"Pip & Row",
-  "short_name":"Pip & Row",
+  "name":"Sequence",
+  "short_name":"Sequence",
   "description":"An offline card and chip strategy game for one to six players.",
   "start_url":"./",
   "scope":"./",
