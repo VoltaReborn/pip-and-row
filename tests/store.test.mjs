@@ -9,13 +9,43 @@ function storage(){
   return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)}
 }
 function deal(n=2){
-  return start(Array.from({length:n},(_,i)=>({name:'Seat '+i,team:i%2,level:i?'Hard':null})),2,294)
+  return start(Array.from({length:n},(_,i)=>({name:'Seat '+i,team:i%2,level:i?'Hard':null})),2,294,0)
 }
 function run(a,s){
   const {move,explanation}=chooseMove(s,'Expert')
   a.log.push({seat:s.turn,move,why:explanation})
   return play(s,move)
 }
+test('new deals sample every seat independently of the shuffle',t=>{
+  const random=t.mock.method(Math,'random',()=>0)
+  for(const n of [2,3,4,6]){
+    const {players}=deal(n)
+    for(let i=0;i<n;i++){
+      random.mock.mockImplementation(()=> (i+.5)/n)
+      const a=start(players,2,294)
+      assert.equal(a.starter,i)
+      assert.equal(restore(a).turn,i)
+      assert.deepEqual(restore(a).hands,restore(deal(n)).hands)
+    }
+  }
+})
+test('older games open at seat zero and invalid openers are rejected',()=>{
+  const a=deal()
+  delete a.starter
+  assert.equal(restore(a).turn,0)
+  for(const starter of [-1,2,0.5,null,'1']) assert.throws(()=>restore({...a,starter}))
+})
+test('undo keeps opening bots and a reload restores their exact moves',()=>{
+  const a={...deal(6),starter:3}
+  let s=restore(a)
+  for(let i=3;i<6;i++){assert.equal(s.turn,i);s=run(a,s)}
+  assert.equal(undo(a),null)
+  const before=s
+  s=run(a,s)
+  s=run(a,s)
+  assert.deepEqual(restore(JSON.parse(JSON.stringify(a))),s)
+  assert.deepEqual(restore(undo(a)),before)
+})
 test('replay after every action and persist one complete result',()=>{
   const memory=storage()
   let table=openTable(memory)

@@ -4,7 +4,7 @@
 
 ## Getting started
 
-Choose **How to play → Play the tutorial** for a guided round. Match a card to an empty space. Link five chips in a straight line. The four stars are shared. A two-eyed Jack places anywhere open, a one-eyed Jack removes an unprotected rival chip, and a dead ordinary card can be exchanged once before playing. Protected lines may intersect in one space per pair. The draw pile does not recycle.
+Choose **How to play → Play the tutorial** for a guided round. A random player opens each new game. Play again and Restart game pass the opening turn to the next seat after the previous starter. Match a card to an empty space. Link five chips in a straight line. The four stars are shared. A two-eyed Jack places anywhere open, a one-eyed Jack removes an unprotected rival chip, and a dead ordinary card can be exchanged once before playing. Protected lines may intersect in one space per pair. The draw pile does not recycle.
 
 Play against Easy, Medium, Hard or Expert bots, or take turns on one device. Two or three players compete individually. Four can compete individually or in pairs. Six play in two or three equal teams. Choose one to three lines to win. For four players we recommend pairs, as crowded individual games often end in draws.
 

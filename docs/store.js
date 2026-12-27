@@ -10,8 +10,8 @@ export const blank = () => ({
   version:1, options:{...defaults,palette:defaults.palette.slice()}, active:null, history:[],
   stats:{games:0,local:0,solo:0,wins:0,lines:0,draws:0,levels:levels.map(()=>[0,0])}
 })
-export function start(players,goal,seed) {
-  return {players,goal,seed,log:[]}
+export function start(players,goal,seed,starter=Math.floor(Math.random()*players.length)) {
+  return {players,goal,seed,starter,log:[]}
 }
 // Rebuild from a reproducible deal and the exact legal actions. No opponent
 // decision is rerolled after reload, even for the stochastic difficulties.

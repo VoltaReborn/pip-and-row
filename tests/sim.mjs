@@ -13,7 +13,7 @@ let actions = 0, exchanges = 0, removals = 0, wilds = 0, passes = 0, multiple = 
 
 function match(seed, sides, goal, levels) {
   const players = levels.map((level, i) => ({name: 'Bot ' + (i + 1), team: i % sides, level}))
-  let s = createGame({players, seed, goal})
+  let s = createGame({players, seed, goal, starter:seed % players.length})
   const note = [seed, levels.join('/'), sides, goal].join(' ')
   while (s.winner === null) {
     assert.ok(s.ply < 105 * levels.length, 'Stalled game ' + note)

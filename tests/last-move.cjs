@@ -25,7 +25,7 @@ const browserType=wk?webkit:chromium
       const data=blank()
       data.options.sound=false
       data.options.theme=kind==='remove'?'light':'dark'
-      data.active=start([{team:0,name:'You',level:null},{team:1,name:'Bot 1',level:'Expert'}],2,seed)
+      data.active=start([{team:0,name:'You',level:null},{team:1,name:'Bot 1',level:'Expert'}],2,seed,0)
       data.active.log=[{seat:0,move:{type:'play',index:0,cell},why:''},
         {seat:1,move:{type:'play',index,cell:target},why:'Test turn'}]
       const state=restore(data.active)

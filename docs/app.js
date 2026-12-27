@@ -6,7 +6,7 @@ import {face,chip,icon,cardName,notation,felts} from './art.js'
 import {drawBoard,mountBoard,coord,markedMove} from './board.js'
 import {feedback,unlock} from './feedback.js'
 
-const version='1.0.2'
+const version='1.0.3'
 const $=s=>document.querySelector(s)
 const app=$('#app'),panel=$('#panel')
 let storage
@@ -120,8 +120,8 @@ function result() {
   <div class="results">${sides().map(t=>`<div>${chip(t,o.palette)}${esc(sideName(t))}<b>${lines.filter(l=>l.team===t).length}</b></div>`).join('')}</div>`,
     primary('again','Play again')+btn('close','View board','plain')+btn('home','Home','plain'))
 }
-function deal(players,goal) {
-  entry=start(players,goal,crypto.getRandomValues(new Uint32Array(1))[0])
+function deal(players,goal,starter) {
+  entry=start(players,goal,crypto.getRandomValues(new Uint32Array(1))[0],starter)
   data.active=entry
   save()
   if(!conflict) begin()
@@ -195,7 +195,7 @@ function render(animate=false){
   $('#pile').innerHTML=lesson?'Step '+lesson+' / 4':icon('layers')+deck.length+'<span> left</span>'
   $('.last').innerHTML=moveControl()
   const un=$('[data-act=undo]')
-  if(un) un.disabled=ended()||!entry?.log.length
+  if(un) un.disabled=ended()||!entry?.log.some(e=>e.seat===0)
   const pass=legal[0]?.type==='pass'
   const waiting=player.level
   let heading=solo()&&!waiting?'Your turn':esc(player.name)+(waiting?' is thinking…':'’s turn')
@@ -425,10 +425,10 @@ function act(action) {
     case 'reveal':hidden=false;render();sound('card');break
     case 'restart':case 'abandon':
       show(op,op==='restart'?'Restart game?':'Abandon game?',
-        '<p>This table will be cleared without affecting statistics.'+(op==='restart'?' You’ll get a new deal with the same players.':'')+'</p>',
+        '<p>This table will be cleared without affecting statistics.'+(op==='restart'?' The next player in rotation will start the new deal.':'')+'</p>',
         primary(op==='restart'?'again':'clear',op==='restart'?'Restart':'Abandon')+btn('close','Cancel','plain'));break
     case 'clear':data.active=null;save();landing();break
-    case 'again':deal(game.players,game.goal);break
+    case 'again':deal(game.players,game.goal,((entry.starter??0)+1)%game.players.length);break
     case 'undo':{
       if(!solo()||ended()||lesson) return
       const previous=undo(entry)

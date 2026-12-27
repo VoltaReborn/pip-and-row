@@ -50,8 +50,10 @@ function validPlayers(players) {
     levels.includes(p.level) && typeof p.name === 'string' && p.name.length <= 64)
 }
 
-export function createGame({players, goal = 2, seed = Math.random() * 2 ** 32}) {
+// Replays from before 1.0.3 always began at seat zero.
+export function createGame({players, goal = 2, seed = Math.random() * 2 ** 32, starter = 0}) {
   if (!validPlayers(players)) throw Error('Choose 2–6 players on 2–4 sides.')
+  if (!Number.isInteger(starter) || starter < 0 || starter >= players.length) throw Error('Invalid starting player.')
   if (!validGoal(goal)) throw Error('Choose a goal from one to three lines.')
   const deck = pack.slice()
   // Seeded Fisher–Yates so a deal can be reproduced without saving an RNG.
@@ -65,7 +67,7 @@ export function createGame({players, goal = 2, seed = Math.random() * 2 ** 32}) 
   }
   const hands = players.map(() => deck.splice(-handSize(players.length)))
   return {
-    players: players.map(p => ({...p})), goal, turn: 0, hands, deck, discard: [],
+    players: players.map(p => ({...p})), goal, turn: starter, hands, deck, discard: [],
     board: Array(100).fill(null), lines: [], winner: null, last: null, lastPlay: null,
     drawn: players.map(() => null),
     ply: 0, exchanged: false, passes: 0

@@ -43,7 +43,7 @@ export function setup(config,o) {
   ${segments('Lines to win','goal',[1,2,3],goal)}
   ${sides>2?`<p class="hint">${sides===4?'Four sides often draw. Try teams for a more decisive game.':'With three sides, one line gives the best chance of avoiding a draw.'}</p>`:''}
   <h3>Turn order</h3><div class="seats">${people}</div>
-  <p class="hint">${solo?'You go first. Undo is available until the game ends.':'Pass the device between turns. Names are optional.'}</p>`
+  <p class="hint">A random player starts. Rematches rotate the starting player. ${solo?'Undo is available until the game ends.':'Pass the device between turns. Names are optional.'}</p>`
 }
 export function settings(o,offline,version) {
   const toggle=(prop,label,desc='')=>btn('toggle-'+prop,`<span>${label}${desc?'<small>'+desc+'</small>':''}</span><i></i>`,'toggle',`role="switch" aria-checked="${o[prop]}"`)
@@ -88,7 +88,7 @@ export const rules=`
   <h3>Scoring and teams</h3>
   <p>Lines are marked in gold and protected. Two lines on the same side can share at most one space. A single move can finish multiple lines. Teammates alternate with opponents and share chips and lines.</p>
   <h3>End of play</h3>
-  <p>First to the chosen number of lines wins. Two full decks are dealt without jokers. Finish your hand when the pile runs out. Pass only when no move or exchange is possible. If everyone passes in a row without trading or all cards run out, it’s a draw.</p>
+  <p>First to the chosen number of lines wins. A random player starts each new game. On a rematch or restart, the player after the previous starter goes first. Two full decks are dealt without jokers. Finish your hand when the pile runs out. Pass only when no move or exchange is possible. If everyone passes in a row without trading or all cards run out, it’s a draw.</p>
   <h3>At the table</h3>
   <p>A mint AI badge marks the bot’s last placement or removal until another space is played. Tap the move beside the zoom controls to zoom in on it. The NEW tab marks your latest draw.</p>
   <p>Pinch or use + and − to zoom. Drag to pan and tap the percentage to reset. With no card selected, tap a chip to see what’s underneath.</p>
